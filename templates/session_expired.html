@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0B2E33">
-    <title>Sesja wygasła · Photo Transfer</title>
+    <title>Session expired · Photo Transfer</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=1) }}">
 </head>
 <body>
     <main class="app-shell expired-page">
         <header class="page-header">
-            <h1>Sesja wygasła</h1>
+            <h1>Session expired</h1>
         </header>
         <section class="content content-expired">
-            <p class="supporting-copy">Minął czas na przesyłanie zdjęć.</p>
-            <p class="supporting-copy">Wróć do komputera i zeskanuj nowy kod QR, aby rozpocząć kolejną sesję.</p>
+            <p class="supporting-copy">This upload session has ended.</p>
+            <p class="supporting-copy">Start a new session on the computer, then scan the new QR code.</p>
         </section>
     </main>
 </body>

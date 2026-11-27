@@ -22,20 +22,19 @@ function updateTimer() {
     if (remainingTime <= 0) {
         clearInterval(timerInterval);
         timerInterval = null;
-        timerElement.textContent = "Sesja wygasła";
+        timerElement.textContent = "Session expired";
 
-        // Na telefonie odświeżamy stronę, aby wyświetlić komunikat o wygaśnięciu.
+        // Reload the phone page to show the expired-session message.
         if (window.location.pathname.startsWith("/upload/")) {
             window.location.reload();
         } else {
-            // Na komputerze ukrywamy nieaktualny kod QR.
+            // Hide the expired QR code on the desktop.
             const qrImage = document.querySelector('img[src="/qr"]');
 
             if (qrImage) {
                 qrImage.hidden = true;
             }
 
-            // Pokazujemy przycisk rozpoczęcia nowej sesji.
             const newSessionForm = document.getElementById("new-session-form");
 
             if (newSessionForm) {

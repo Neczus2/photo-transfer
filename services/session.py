@@ -31,7 +31,7 @@ def is_session_valid(token):
     if not active_session_token or not active_session_last_activity:
         return False
 
-    if not secrets.compare_digest(token, active_session_token):
+    if not secrets.compare_digest(token.encode("utf-8"), active_session_token.encode("ascii")):
         return False
 
     if datetime.now() - active_session_last_activity > SESSION_TIMEOUT:

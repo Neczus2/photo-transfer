@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,24 +17,24 @@
             <section class="content content-desktop">
                 <p class="feedback feedback-error" role="alert">{{ error_message }}</p>
                 <form action="/" method="GET">
-                    <button type="submit">Spróbuj ponownie</button>
+                    <button type="submit">Try again</button>
                 </form>
             </section>
         {% elif not mobile_upload %}
-            <section class="content content-desktop" aria-label="Połączenie z telefonem">
-                <img class="qr-image" src="/qr" alt="Kod QR do przesyłania zdjęć">
+            <section class="content content-desktop" aria-label="Connect your phone">
+                <img class="qr-image" src="/qr" alt="QR code for uploading photos">
                 <p id="session-timer" class="session-timer" role="timer" aria-live="off">
-                    Pozostały czas: <span id="countdown">--:--</span>
+                    Time remaining: <span id="countdown">--:--</span>
                 </p>
-                <p class="supporting-copy">Zeskanuj kod QR telefonem, aby przesłać zdjęcia.</p>
+                <p class="supporting-copy">Scan the QR code with your phone to upload photos.</p>
                 <form action="/" method="GET" id="new-session-form" hidden>
-                    <button type="submit">Rozpocznij nową sesję</button>
+                    <button type="submit">Start a new session</button>
                 </form>
             </section>
 
         {% else %}
             <p id="session-timer" class="session-timer" role="timer" aria-live="off">
-                Pozostały czas: <span id="countdown">--:--</span>
+                Time remaining: <span id="countdown">--:--</span>
             </p>
 
             {% if saved_count is defined %}
@@ -42,23 +42,23 @@
                     {% if error_message %}
                         <p class="feedback feedback-error">{{ error_message }}</p>
                     {% endif %}
-                    <h2>Przesyłanie zakończone</h2>
-                    <p class="result-count">Przesłano zdjęć: <strong>{{ saved_count }}</strong></p>
-                    <p class="result-count">Odrzucono zdjęć: <strong>{{ rejected_count }}</strong></p>
+                    <h2>Upload complete</h2>
+                    <p class="result-count">Photos uploaded: <strong>{{ saved_count }}</strong></p>
+                    <p class="result-count">Photos rejected: <strong>{{ rejected_count }}</strong></p>
                     <form action="/upload/{{ token }}" method="GET" class="action-form">
-                        <button type="submit">Dodaj kolejne zdjęcia</button>
+                        <button type="submit">Add more photos</button>
                     </form>
                 </section>
             {% else %}
                 <section class="content content-upload">
-                    <p class="supporting-copy">Wybierz zdjęcia, które chcesz przesłać.</p>
+                    <p class="supporting-copy">Choose the photos you want to upload.</p>
                     {% if error_message %}
                         <p class="feedback feedback-error" role="alert">{{ error_message }}</p>
                     {% endif %}
                     <form action="/upload/{{ token }}" method="POST" enctype="multipart/form-data" class="upload-form">
-                        <label class="file-label" for="photo-files">Wybierz zdjęcia</label>
+                        <label class="file-label" for="photo-files">Choose photos</label>
                         <input id="photo-files" type="file" name="photos" accept="image/*" multiple>
-                        <button type="submit">Wyślij zdjęcia</button>
+                        <button type="submit">Upload photos</button>
                     </form>
                 </section>
             {% endif %}
