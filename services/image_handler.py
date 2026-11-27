@@ -1,11 +1,12 @@
 import warnings
+from pathlib import Path
 from uuid import uuid4
 
 from PIL import Image, UnidentifiedImageError
 from werkzeug.utils import secure_filename
 
 from config import (
-    ALLOWED_FORMATS,
+    IMAGE_EXTENSIONS,
     MAX_FILE_SIZE,
     MAX_IMAGE_DIMENSION,
     MAX_IMAGE_PIXELS,
@@ -19,13 +20,14 @@ def validate_image(photo):
         photo.stream.seek(0)
 
         if file_size > MAX_FILE_SIZE or file_size == 0:
-            return False
+            return None
 
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             with Image.open(photo.stream) as image:
-                if image.format not in ALLOWED_FORMATS:
-                    return False
+                extension = IMAGE_EXTENSIONS.get(image.format)
+                if extension is None:
+                    return None
 
                 width, height = image.size
                 if (
@@ -33,7 +35,7 @@ def validate_image(photo):
                     or height > MAX_IMAGE_DIMENSION
                     or width * height > MAX_IMAGE_PIXELS
                 ):
-                    return False
+                    return None
 
                 image.verify()
         photo.stream.seek(0)
@@ -45,15 +47,16 @@ def validate_image(photo):
         OSError,
         ValueError,
     ):
-        return False
+        return None
 
-    return True
+    return extension
 
 
-def save_image(photo, transfer_folder):
-    filename = secure_filename(photo.filename)
-    if not filename:
+def save_image(photo, transfer_folder, extension):
+    stem = secure_filename(Path(photo.filename.replace("\\", "/")).stem)
+    if not stem:
         return False, False
+    filename = f"{stem}{extension}"
 
     try:
         transfer_folder.mkdir(parents=True, exist_ok=True)

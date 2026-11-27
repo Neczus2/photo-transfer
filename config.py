@@ -7,7 +7,7 @@ UPLOAD_FOLDER = BASE_DIR / "shared_photos"
 
 SESSION_TIMEOUT = timedelta(seconds=120)
 
-ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+IMAGE_EXTENSIONS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
 MAX_FILE_SIZE = 15 * 1024 * 1024
 MAX_FILES = 20
 MAX_IMAGE_DIMENSION = 12000

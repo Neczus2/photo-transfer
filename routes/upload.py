@@ -86,7 +86,7 @@ def upload(token):
             token=session.active_session_token,
             mobile_upload=True,
             expiration_timestamp=session.get_session_expiration_timestamp(),
-            error_message="Nie wybrano żadnych zdjęć. Spróbuj ponownie.",
+            error_message="Select at least one photo and try again.",
         ), 400
 
     if len(photos) > MAX_FILES:
@@ -95,7 +95,7 @@ def upload(token):
             token=session.active_session_token,
             mobile_upload=True,
             expiration_timestamp=session.get_session_expiration_timestamp(),
-            error_message=f"Możesz przesłać maksymalnie {MAX_FILES} zdjęć jednocześnie.",
+            error_message=f"You can upload up to {MAX_FILES} photos at a time.",
         ), 400
 
     saved_count = 0
@@ -106,11 +106,12 @@ def upload(token):
         if not photo.filename:
             continue
 
-        if not validate_image(photo):
+        extension = validate_image(photo)
+        if extension is None:
             rejected_count += 1
             continue
 
-        valid_filename, file_saved = save_image(photo, session.active_transfer_folder)
+        valid_filename, file_saved = save_image(photo, session.active_transfer_folder, extension)
         if not valid_filename:
             rejected_count += 1
             continue
@@ -121,12 +122,11 @@ def upload(token):
         saved_count += 1
 
     error_message = (
-        f"Nie udało się przesłać {rejected_count} plików. "
-        f"Sprawdź ich format i rozmiar."
+        f"Files rejected: {rejected_count}. Check their format and size."
         if rejected_count > 0 else None
     )
     if save_error:
-        save_message = "Nie udało się zapisać części zdjęć na dysku."
+        save_message = "Some photos could not be saved to disk."
         error_message = f"{error_message or ''} {save_message}".strip()
 
     return render_template(
@@ -146,7 +146,7 @@ def file_too_large(error):
         token=session.active_session_token,
         mobile_upload=True,
         expiration_timestamp=session.get_session_expiration_timestamp(),
-        error_message="Łączny rozmiar przesyłanych plików przekracza limit 100 MB. Wybierz mniej zdjęć.",
+        error_message="The upload exceeds the 100 MB request limit. Select fewer photos.",
     ), 413
 
 
