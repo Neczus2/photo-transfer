@@ -13,7 +13,14 @@
             <h1>Photo Transfer</h1>
         </header>
 
-        {% if not mobile_upload %}
+        {% if not mobile_upload and error_message %}
+            <section class="content content-desktop">
+                <p class="feedback feedback-error" role="alert">{{ error_message }}</p>
+                <form action="/" method="GET">
+                    <button type="submit">Spróbuj ponownie</button>
+                </form>
+            </section>
+        {% elif not mobile_upload %}
             <section class="content content-desktop" aria-label="Połączenie z telefonem">
                 <img class="qr-image" src="/qr" alt="Kod QR do przesyłania zdjęć">
                 <p id="session-timer" class="session-timer" role="timer" aria-live="off">

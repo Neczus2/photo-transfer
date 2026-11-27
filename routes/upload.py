@@ -1,8 +1,9 @@
 from io import BytesIO
+from ipaddress import ip_address
 import socket
 
 import qrcode
-from flask import render_template, request, send_file
+from flask import abort, render_template, request, send_file
 
 from config import MAX_FILES, UPLOAD_FOLDER
 from services import session
@@ -10,16 +11,35 @@ from services.image_handler import save_image, validate_image
 
 
 def get_local_ip():
-    connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        connection.connect(("8.8.8.8", 80))
-        ip_address = connection.getsockname()[0]
-    finally:
-        connection.close()
-    return ip_address
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as connection:
+            connection.connect(("8.8.8.8", 80))
+            address = ip_address(connection.getsockname()[0])
+            if not address.is_loopback and not address.is_unspecified:
+                return str(address)
+    except OSError:
+        return None
+    return None
+
+
+def restrict_desktop_routes():
+    if request.endpoint not in {"home", "generate_qr"}:
+        return
+
+    remote = ip_address(request.remote_addr) if request.remote_addr else None
+    if remote and remote.version == 6 and remote.ipv4_mapped:
+        remote = remote.ipv4_mapped
+    if not remote or not remote.is_loopback:
+        abort(403)
 
 
 def home():
+    if get_local_ip() is None:
+        return render_template(
+            "index.html",
+            error_message="No local network address is available. Connect to Wi-Fi and try again.",
+        ), 503
+
     token = session.create_session(UPLOAD_FOLDER)
     return render_template(
         "index.html",
@@ -30,12 +50,16 @@ def home():
 
 def generate_qr():
     if not session.active_session_token:
-        return "Brak aktywnej sesji", 404
+        return "No active session", 404
 
     if not session.is_session_valid(session.active_session_token):
-        return "Sesja wygasła", 410
+        return "Session expired", 410
 
-    address = f"http://{get_local_ip()}:5000/upload/{session.active_session_token}"
+    local_ip = get_local_ip()
+    if local_ip is None:
+        return "No local network address is available", 503
+
+    address = f"http://{local_ip}:5000/upload/{session.active_session_token}"
     qr_image = qrcode.make(address)
     image_buffer = BytesIO()
     qr_image.save(image_buffer, format="PNG")
@@ -127,6 +151,7 @@ def file_too_large(error):
 
 
 def register_routes(app):
+    app.before_request(restrict_desktop_routes)
     app.add_url_rule("/", endpoint="home", view_func=home, methods=["GET"])
     app.add_url_rule("/qr", endpoint="generate_qr", view_func=generate_qr, methods=["GET"])
     app.add_url_rule(

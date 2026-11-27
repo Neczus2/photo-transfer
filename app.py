@@ -10,7 +10,5 @@ register_routes(app)
 
 
 if __name__ == "__main__":
-    from routes.upload import get_local_ip
-
-    print(f"Adres dla telefonu: http://{get_local_ip()}:5000")
+    print("Open on this computer: http://127.0.0.1:5000", flush=True)
     app.run(host="0.0.0.0", port=5000, debug=False, use_debugger=False)
