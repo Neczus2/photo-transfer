@@ -1,0 +1,10 @@
+services:
+  photo-transfer:
+    build: .
+    image: photo-transfer
+    # Host networking lets the app detect the computer's Wi-Fi address for the
+    # QR code and see desktop requests as loopback. Fully supported on Linux.
+    network_mode: host
+    volumes:
+      - ./shared_photos:/app/shared_photos
+    restart: "no"

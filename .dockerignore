@@ -1,0 +1,41 @@
+# Version control and CI
+.git/
+.github/
+.gitignore
+
+# Python environments and caches
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment files and local secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Not needed in the image
+shared_photos/
+photos/
+tests/
+requirements-dev.txt
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore
+tempCodeRunnerFile.py
+
+# IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
