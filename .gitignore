@@ -28,6 +28,13 @@ htmlcov/
 .tox/
 .nox/
 
+# Docker local overrides
+docker-compose.override.yml
+compose.override.yml
+
+# Logs
+*.log
+
 # IDE and editor files
 .idea/
 .vscode/
